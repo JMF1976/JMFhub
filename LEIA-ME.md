@@ -37,7 +37,7 @@ Limites do GitHub Pages (não dá para resolver só com código):
 - No repositório: proteja a branch `main` e ative o Dependabot/secret scanning (Settings → Code security).
 
 ## Confirmado pelo J (15/12/2026)
-- Formas de pagamento: Pix, cartão, boleto e transferência.
+- Formas de pagamento: Pix, cartão, boleto e transferência. Frota: licença por contrato e por quantidade de equipamentos (texto do site anterior).
 - Status: Frota "Sistema em operação", Ônibus Escolar "Em desenvolvimento".
 - Horário de atendimento: segunda a sexta, horário comercial.
 
