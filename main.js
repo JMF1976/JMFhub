@@ -65,6 +65,14 @@ if (slides.length) {
 const tw = $('.type');
 if (tw) {
   const words = tw.dataset.words.split('|');
+  // reserva a altura da frase mais longa: o título não muda de linhas e a página não pula
+  const h1 = tw.closest('h1');
+  const fit = () => {
+    const cur = tw.textContent; h1.style.minHeight = '';
+    let m = 0; for (const x of words) { tw.textContent = x; m = Math.max(m, h1.offsetHeight); }
+    tw.textContent = cur; h1.style.minHeight = m + 'px';
+  };
+  fit(); addEventListener('resize', fit); document.fonts?.ready.then(fit);
   if (calm) tw.textContent = words[0];
   else {
     let w = 0, c = 0, del = false;
@@ -82,7 +90,7 @@ if (tw) {
 }
 
 // Cérebro de partículas no fundo do topo (canvas 2D, sem bibliotecas)
-const cv = $('.hero .brain');
+const cv = $('.hero .brain'), slidesBox = $('.hero .slides');
 if (cv) {
   const ctx = cv.getContext('2d');
   const small = innerWidth < 700, N = small ? 2200 : 6000, P = new Float32Array(N * 3);
@@ -95,29 +103,38 @@ if (cv) {
     P[i * 3] = x + fold; P[i * 3 + 1] = y + fold; P[i * 3 + 2] = z + fold;
   }
   // furta-cor: 8 faixas em tons de azul que mudam com o tempo
-  const COL = new Array(8), bins = Array.from({ length: 8 }, () => []);
+  // buffers fixos por faixa: nada é alocado a cada quadro (evita pausas do coletor de lixo)
+  const COL = new Array(8), BUF = Array.from({ length: 8 }, () => new Float32Array(N * 3)), CNT = new Int32Array(8);
   let W = 0, H = 0, d = 1, on = true;
-  const size = () => { d = Math.min(devicePixelRatio, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; };
+  let tr = 0;
+  const size = () => {
+    const w = cv.clientWidth, h = cv.clientHeight, dd = Math.min(devicePixelRatio, 2);
+    if (w === W && h === H && dd === d) return; // redimensionar limpa o canvas: só quando muda de verdade
+    d = dd; W = w; H = h; cv.width = W * d; cv.height = H * d;
+    if (slidesBox) tr = slidesBox.getBoundingClientRect().right - cv.getBoundingClientRect().left;
+  };
   const ro = new ResizeObserver(size); ro.observe(cv);
   const vis = new IntersectionObserver(([e]) => { on = e.isIntersecting; }); vis.observe(cv);
   const draw = t => {
-    const a = Math.PI * 2 * t / 24, ca = Math.cos(a), sa = Math.sin(a), tx = Math.sin(a) * .1, ct = Math.cos(tx), st = Math.sin(tx);
+    // só gira no eixo vertical: sem inclinação, para o cérebro não subir e descer
+    const a = Math.PI * 2 * t / 24, ca = Math.cos(a), sa = Math.sin(a);
     const cx = W * (small ? .62 : .77), cy = H * (small ? .62 : .5), sc = Math.min(W * (small ? .8 : .3) / 2.6, H * (small ? .6 : .5) / 3.2);
     ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'lighter';
-    bins.forEach(b => b.length = 0);
+    CNT.fill(0);
     for (let i = 0; i < N; i++) {
       const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
       const x1 = x * ca + z * sa, z1 = -x * sa + z * ca;
-      const y2 = y * ct - z1 * st, z2 = y * st + z1 * ct;
-      const k = 5 / (5 - z2), w = Math.sin(x * 1.5 + y * 1.5 + a * 6);
-      bins[(w + 1) * 3.5 | 0].push(cx + x1 * sc * k, cy - y2 * sc * k, k);
+      const y2 = y, z2 = z1;
+      const k = 9 / (9 - z2), w = Math.sin(x * 1.5 + y * 1.5 + a * 6);
+      const j = (w + 1) * 3.5 | 0, B = BUF[j], o = CNT[j]; B[o] = cx + x1 * sc * k; B[o + 1] = cy - y2 * sc * k; B[o + 2] = k; CNT[j] = o + 3;
     }
     for (let j = 0; j < 8; j++) COL[j] = `hsl(${208 + 26 * Math.sin(j * .9 + t * .7)},95%,${60 + 16 * Math.sin(j * 1.3 - t * .9)}%)`;
-    bins.forEach((b, j) => {
-      ctx.fillStyle = COL[j]; ctx.globalAlpha = .8;
-      for (let i = 0; i < b.length; i += 3) { const s = 1.5 * b[i + 2]; ctx.fillRect(b[i] - s / 2, b[i + 1] - s / 2, s, s); }
-    });
+    ctx.globalAlpha = .8;
+    for (let j = 0; j < 8; j++) {
+      const b = BUF[j], m = CNT[j]; ctx.fillStyle = COL[j];
+      for (let i = 0; i < m; i += 3) { const s = 1.5 * b[i + 2]; ctx.fillRect(b[i] - s / 2, b[i + 1] - s / 2, s, s); }
+    }
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     // nome no centro do cérebro
     ctx.font = `800 ${Math.round(sc * .5)}px Inter, system-ui, sans-serif`;
@@ -133,11 +150,9 @@ if (cv) {
   // Portfólio orbitando o cérebro, ligado por fios com um sinal saindo do cérebro para cada card
   const orb = $$('.orbit a');
   let hold = 0, ot = 0, last = 0;
-  const slidesBox = $('.hero .slides');
   orb.forEach(a => { a.addEventListener('pointerenter', () => hold = 1); a.addEventListener('pointerleave', () => hold = 0); a.addEventListener('focus', () => hold = 1); a.addEventListener('blur', () => hold = 0); });
   const ring = (t, cx, cy, sc, hw, hh) => {
     ot += hold ? 0 : Math.min(t - last, .1); last = t;
-    const tr = slidesBox ? slidesBox.getBoundingClientRect().right - cv.getBoundingClientRect().left : 0;
     const R = Math.max(sc * 1.7, Math.min(W - cx - 100, cx - tr - 100, sc * 2.6)), n = orb.length;
     ctx.lineWidth = 1.6;
     orb.forEach((a, i) => {
@@ -155,7 +170,13 @@ if (cv) {
   };
   if (calm) { requestAnimationFrame(() => { size(); draw(3); }); }
   else {
-    const loop = now => { requestAnimationFrame(loop); if (on && !document.hidden && W) draw(now / 1000); };
+    // relógio próprio: avança no máximo 1/30 s por quadro, então um quadro lento ou a volta da aba não dão salto
+    let clk = 0, prev = 0;
+    const loop = now => {
+      requestAnimationFrame(loop);
+      const dt = prev ? Math.min((now - prev) / 1000, 1 / 30) : 0; prev = now;
+      if (on && !document.hidden && W) { clk += dt; draw(clk); }
+    };
     requestAnimationFrame(loop);
   }
 }
