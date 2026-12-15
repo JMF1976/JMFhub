@@ -49,7 +49,7 @@ if (slides.length) {
     slides.forEach((s, k) => { s.classList.toggle('on', k === i); s.setAttribute('aria-hidden', k !== i); });
     btns.forEach((b, k) => b.setAttribute('aria-current', k === i));
   };
-  const play = () => { clearInterval(timer); if (!calm) timer = setInterval(() => go(i + 1), 6500); };
+  const play = () => { clearInterval(timer); if (!calm) timer = setInterval(() => go(i + 1), 12000); };
   btns.forEach((b, k) => b.addEventListener('click', () => { go(k); play(); }));
   const hero = $('.hero');
   hero.addEventListener('mouseenter', () => clearInterval(timer));
@@ -72,8 +72,8 @@ if (tw) {
       const word = words[w];
       c += del ? -1 : 1;
       tw.textContent = word.slice(0, c);
-      let wait = del ? 40 : 85;
-      if (!del && c === word.length) { del = true; wait = 1800; }
+      let wait = del ? 55 : 95;
+      if (!del && c === word.length) { del = true; wait = 4000; }
       else if (del && c === 0) { del = false; w = (w + 1) % words.length; wait = 300; }
       setTimeout(tick, wait);
     };

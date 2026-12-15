@@ -43,3 +43,6 @@ Limites do GitHub Pages (não dá para resolver só com código):
 
 ## Editar
 Cabeçalho e rodapé estão repetidos em cada página. Para mudar texto de uma solução, procure o nome dela nos `.html`. Cores ficam no topo do `style.css`, com os códigos oficiais da ID (Azul Profundo `#2D518D`, Azul Céu `#7BA2CA`, Noite `#050A14`, Névoa `#EEF1F5`). Logo e ícones em `img/`.
+
+## Quando sair o CNPJ
+O CNPJ está oculto por enquanto. Para exibir, acrescente `<br>CNPJ 00.000.000/0001-00` depois da razão social no rodapé de cada página e uma linha `<div><dt>CNPJ</dt><dd>...</dd></div>` em "Dados da empresa" no `sobre.html`.
