@@ -81,6 +81,76 @@ if (tw) {
   }
 }
 
+// Cérebro de partículas no fundo do topo (canvas 2D, sem bibliotecas)
+const cv = $('.hero .brain');
+if (cv) {
+  const ctx = cv.getContext('2d');
+  const small = innerWidth < 700, N = small ? 2200 : 6000, P = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    const side = Math.random() > .5 ? -1 : 1, th = Math.PI * 2 * Math.random(), ph = Math.acos(2 * Math.random() - 1);
+    const r = 1.3 + Math.random() * .12;
+    let x = r * Math.sin(ph) * Math.cos(th) * .75, y = r * Math.sin(ph) * Math.sin(th) * 1.1, z = r * Math.cos(ph) * 1.45;
+    x += side * .52; x = side * Math.max(side * x, .22);
+    const fold = .16 * Math.sin(x * 10) * Math.cos(y * 10) * Math.sin(z * 10);
+    P[i * 3] = x + fold; P[i * 3 + 1] = y + fold; P[i * 3 + 2] = z + fold;
+  }
+  // cores da ID: Ciano Sinal -> Azul Neural, em 8 faixas
+  const COL = Array.from({ length: 8 }, (_, k) => { const t = k / 7; return `rgb(${90 + (92 - 90) * t | 0},${224 + (126 - 224) * t | 0},${255 + (172 - 255) * t | 0})`; });
+  const bins = COL.map(() => []);
+  let W = 0, H = 0, d = 1, on = true;
+  const size = () => { d = Math.min(devicePixelRatio, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; };
+  const ro = new ResizeObserver(size); ro.observe(cv);
+  const vis = new IntersectionObserver(([e]) => { on = e.isIntersecting; }); vis.observe(cv);
+  const draw = t => {
+    const a = Math.PI * 2 * t / 24, ca = Math.cos(a), sa = Math.sin(a), tx = Math.sin(a) * .1, ct = Math.cos(tx), st = Math.sin(tx);
+    const cx = W * (small ? .62 : .76), cy = H * (small ? .62 : .5), sc = Math.min(W * (small ? .8 : .3) / 2.6, H * .6 / 3.2);
+    ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
+    bins.forEach(b => b.length = 0);
+    for (let i = 0; i < N; i++) {
+      const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
+      const x1 = x * ca + z * sa, z1 = -x * sa + z * ca;
+      const y2 = y * ct - z1 * st, z2 = y * st + z1 * ct;
+      const k = 5 / (5 - z2), w = Math.sin(x * 1.5 + y * 1.5 + a * 6);
+      bins[(w + 1) * 3.5 | 0].push(cx + x1 * sc * k, cy - y2 * sc * k, k);
+    }
+    bins.forEach((b, j) => {
+      ctx.fillStyle = COL[j]; ctx.globalAlpha = .75;
+      for (let i = 0; i < b.length; i += 3) { const s = 1.5 * b[i + 2]; ctx.fillRect(b[i] - s / 2, b[i + 1] - s / 2, s, s); }
+    });
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    if (orb.length && innerWidth >= 1100) ring(t, cx, cy, sc);
+  };
+  // Portfólio orbitando o cérebro, ligado por fios com um sinal correndo
+  const orb = $$('.orbit a');
+  let hold = 0, ot = 0, last = 0;
+  const slidesBox = $('.hero .slides');
+  orb.forEach(a => { a.addEventListener('pointerenter', () => hold = 1); a.addEventListener('pointerleave', () => hold = 0); a.addEventListener('focus', () => hold = 1); a.addEventListener('blur', () => hold = 0); });
+  const ring = (t, cx, cy, sc) => {
+    ot += hold ? 0 : Math.min(t - last, .1); last = t;
+    const tr = slidesBox ? slidesBox.getBoundingClientRect().right - cv.getBoundingClientRect().left : 0;
+    const R = Math.max(sc * 1.6, Math.min(W - cx - 105, cx - tr - 115, sc * 2.8)), n = orb.length;
+    ctx.lineWidth = 1;
+    orb.forEach((a, i) => {
+      const th = ot * .18 + i * Math.PI * 2 / n, z = Math.sin(th);
+      const x = cx + Math.cos(th) * R, y = cy + z * R * .62 - Math.cos(th) * R * .1;
+      const f = (z + 1) / 2, sx = cx + (x - cx) * .25, sy = cy + (y - cy) * .25;
+      ctx.strokeStyle = `rgba(90,224,255,${.12 + .3 * f})`;
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(x, y); ctx.stroke();
+      const p = (t * .5 + i / n) % 1;
+      ctx.fillStyle = `rgba(90,224,255,${.4 + .6 * f})`;
+      ctx.beginPath(); ctx.arc(x + (sx - x) * p, y + (sy - y) * p, 2.2, 0, 7); ctx.fill();
+      a.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) scale(${.82 + .18 * f})`;
+      a.style.opacity = .45 + .55 * f; a.style.zIndex = z > 0 ? 2 : 0;
+    });
+  };
+  if (calm) { requestAnimationFrame(() => { size(); draw(3); }); }
+  else {
+    const loop = now => { requestAnimationFrame(loop); if (on && !document.hidden && W) draw(now / 1000); };
+    requestAnimationFrame(loop);
+  }
+}
+
 // Spotlight seguindo o mouse (hero e cards)
 $$('.hero').forEach(h => h.addEventListener('pointermove', e => {
   const r = h.getBoundingClientRect();
