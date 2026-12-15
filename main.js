@@ -108,7 +108,8 @@ if (cv) {
   const ro = new ResizeObserver(size); ro.observe(cv);
   const vis = new IntersectionObserver(([e]) => { on = e.isIntersecting; }); vis.observe(cv);
   const draw = t => {
-    const a = Math.PI * 2 * t / 24, ca = Math.cos(a), sa = Math.sin(a), tx = Math.sin(a) * .1, ct = Math.cos(tx), st = Math.sin(tx);
+    // só gira no eixo vertical: sem inclinação, para o cérebro não subir e descer
+    const a = Math.PI * 2 * t / 24, ca = Math.cos(a), sa = Math.sin(a);
     const cx = W * (small ? .62 : .77), cy = H * (small ? .62 : .5), sc = Math.min(W * (small ? .8 : .3) / 2.6, H * (small ? .6 : .5) / 3.2);
     ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'lighter';
@@ -116,8 +117,8 @@ if (cv) {
     for (let i = 0; i < N; i++) {
       const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
       const x1 = x * ca + z * sa, z1 = -x * sa + z * ca;
-      const y2 = y * ct - z1 * st, z2 = y * st + z1 * ct;
-      const k = 5 / (5 - z2), w = Math.sin(x * 1.5 + y * 1.5 + a * 6);
+      const y2 = y, z2 = z1;
+      const k = 9 / (9 - z2), w = Math.sin(x * 1.5 + y * 1.5 + a * 6);
       const j = (w + 1) * 3.5 | 0, B = BUF[j], o = CNT[j]; B[o] = cx + x1 * sc * k; B[o + 1] = cy - y2 * sc * k; B[o + 2] = k; CNT[j] = o + 3;
     }
     for (let j = 0; j < 8; j++) COL[j] = `hsl(${208 + 26 * Math.sin(j * .9 + t * .7)},95%,${60 + 16 * Math.sin(j * 1.3 - t * .9)}%)`;
