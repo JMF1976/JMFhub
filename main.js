@@ -127,7 +127,7 @@ if (cv) {
     ctx.shadowBlur = 0;
     if (orb.length && innerWidth >= 1100) ring(t, cx, cy, sc);
   };
-  // Portfólio orbitando o cérebro, ligado por fios com um sinal correndo
+  // Portfólio orbitando o cérebro, ligado por fios com um sinal saindo do cérebro para cada card
   const orb = $$('.orbit a');
   let hold = 0, ot = 0, last = 0;
   const slidesBox = $('.hero .slides');
@@ -145,7 +145,7 @@ if (cv) {
       ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(x, y); ctx.stroke();
       const p = (t * .5 + i / n) % 1;
       ctx.fillStyle = `rgba(255,255,255,${.6 + .4 * f})`;
-      ctx.beginPath(); ctx.arc(x + (sx - x) * p, y + (sy - y) * p, 3, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(sx + (x - sx) * p, sy + (y - sy) * p, 3, 0, 7); ctx.fill();
       a.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) scale(${.82 + .18 * f})`;
       a.style.opacity = .45 + .55 * f; a.style.zIndex = z > 0 ? 2 : 0;
     });
