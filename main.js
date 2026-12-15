@@ -65,6 +65,14 @@ if (slides.length) {
 const tw = $('.type');
 if (tw) {
   const words = tw.dataset.words.split('|');
+  // reserva a altura da frase mais longa: o título não muda de linhas e a página não pula
+  const h1 = tw.closest('h1');
+  const fit = () => {
+    const cur = tw.textContent; h1.style.minHeight = '';
+    let m = 0; for (const x of words) { tw.textContent = x; m = Math.max(m, h1.offsetHeight); }
+    tw.textContent = cur; h1.style.minHeight = m + 'px';
+  };
+  fit(); addEventListener('resize', fit); document.fonts?.ready.then(fit);
   if (calm) tw.textContent = words[0];
   else {
     let w = 0, c = 0, del = false;
