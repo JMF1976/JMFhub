@@ -94,16 +94,15 @@ if (cv) {
     const fold = .16 * Math.sin(x * 10) * Math.cos(y * 10) * Math.sin(z * 10);
     P[i * 3] = x + fold; P[i * 3 + 1] = y + fold; P[i * 3 + 2] = z + fold;
   }
-  // cores da ID: Ciano Sinal -> Azul Neural, em 8 faixas
-  const COL = Array.from({ length: 8 }, (_, k) => { const t = k / 7; return `rgb(${90 + (92 - 90) * t | 0},${224 + (126 - 224) * t | 0},${255 + (172 - 255) * t | 0})`; });
-  const bins = COL.map(() => []);
+  // furta-cor: 8 faixas em tons de azul que mudam com o tempo
+  const COL = new Array(8), bins = Array.from({ length: 8 }, () => []);
   let W = 0, H = 0, d = 1, on = true;
   const size = () => { d = Math.min(devicePixelRatio, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; };
   const ro = new ResizeObserver(size); ro.observe(cv);
   const vis = new IntersectionObserver(([e]) => { on = e.isIntersecting; }); vis.observe(cv);
   const draw = t => {
     const a = Math.PI * 2 * t / 24, ca = Math.cos(a), sa = Math.sin(a), tx = Math.sin(a) * .1, ct = Math.cos(tx), st = Math.sin(tx);
-    const cx = W * (small ? .62 : .76), cy = H * (small ? .62 : .5), sc = Math.min(W * (small ? .8 : .3) / 2.6, H * .6 / 3.2);
+    const cx = W * (small ? .62 : .77), cy = H * (small ? .62 : .5), sc = Math.min(W * (small ? .8 : .3) / 2.6, H * (small ? .6 : .5) / 3.2);
     ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'lighter';
     bins.forEach(b => b.length = 0);
@@ -114,11 +113,18 @@ if (cv) {
       const k = 5 / (5 - z2), w = Math.sin(x * 1.5 + y * 1.5 + a * 6);
       bins[(w + 1) * 3.5 | 0].push(cx + x1 * sc * k, cy - y2 * sc * k, k);
     }
+    for (let j = 0; j < 8; j++) COL[j] = `hsl(${208 + 26 * Math.sin(j * .9 + t * .7)},95%,${60 + 16 * Math.sin(j * 1.3 - t * .9)}%)`;
     bins.forEach((b, j) => {
-      ctx.fillStyle = COL[j]; ctx.globalAlpha = .75;
+      ctx.fillStyle = COL[j]; ctx.globalAlpha = .8;
       for (let i = 0; i < b.length; i += 3) { const s = 1.5 * b[i + 2]; ctx.fillRect(b[i] - s / 2, b[i + 1] - s / 2, s, s); }
     });
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    // nome no centro do cérebro
+    ctx.font = `800 ${Math.round(sc * .5)}px Inter, system-ui, sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.shadowColor = 'rgba(45,81,141,.95)'; ctx.shadowBlur = sc * .35;
+    ctx.fillStyle = '#fff'; ctx.fillText('JMFhub', cx, cy);
+    ctx.shadowBlur = 0;
     if (orb.length && innerWidth >= 1100) ring(t, cx, cy, sc);
   };
   // Portfólio orbitando o cérebro, ligado por fios com um sinal correndo
@@ -129,17 +135,17 @@ if (cv) {
   const ring = (t, cx, cy, sc) => {
     ot += hold ? 0 : Math.min(t - last, .1); last = t;
     const tr = slidesBox ? slidesBox.getBoundingClientRect().right - cv.getBoundingClientRect().left : 0;
-    const R = Math.max(sc * 1.6, Math.min(W - cx - 105, cx - tr - 115, sc * 2.8)), n = orb.length;
-    ctx.lineWidth = 1;
+    const R = Math.max(sc * 1.7, Math.min(W - cx - 100, cx - tr - 100, sc * 2.6)), n = orb.length;
+    ctx.lineWidth = 1.6;
     orb.forEach((a, i) => {
       const th = ot * .18 + i * Math.PI * 2 / n, z = Math.sin(th);
-      const x = cx + Math.cos(th) * R, y = cy + z * R * .62 - Math.cos(th) * R * .1;
-      const f = (z + 1) / 2, sx = cx + (x - cx) * .25, sy = cy + (y - cy) * .25;
-      ctx.strokeStyle = `rgba(90,224,255,${.12 + .3 * f})`;
+      const x = cx + Math.cos(th) * R, y = cy + z * R * .8 - Math.cos(th) * R * .08;
+      const f = (z + 1) / 2, sx = cx + (x - cx) * .42, sy = cy + (y - cy) * .42;
+      ctx.strokeStyle = `rgba(255,255,255,${.3 + .55 * f})`;
       ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(x, y); ctx.stroke();
       const p = (t * .5 + i / n) % 1;
-      ctx.fillStyle = `rgba(90,224,255,${.4 + .6 * f})`;
-      ctx.beginPath(); ctx.arc(x + (sx - x) * p, y + (sy - y) * p, 2.2, 0, 7); ctx.fill();
+      ctx.fillStyle = `rgba(255,255,255,${.6 + .4 * f})`;
+      ctx.beginPath(); ctx.arc(x + (sx - x) * p, y + (sy - y) * p, 3, 0, 7); ctx.fill();
       a.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) scale(${.82 + .18 * f})`;
       a.style.opacity = .45 + .55 * f; a.style.zIndex = z > 0 ? 2 : 0;
     });
