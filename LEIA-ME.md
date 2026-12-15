@@ -39,9 +39,7 @@ Limites do GitHub Pages (não dá para resolver só com código):
 ## Confirmado pelo J (15/12/2026)
 - Formas de pagamento: Pix, cartão, boleto e transferência.
 - Status: Frota "Sistema em operação", Ônibus Escolar "Em desenvolvimento".
-
-## Pendente
-- Horário de atendimento (hoje: "Seg a sex, horário comercial").
+- Horário de atendimento: segunda a sexta, horário comercial.
 
 ## Editar
 Cabeçalho e rodapé estão repetidos em cada página. Para mudar texto de uma solução, procure o nome dela nos `.html`. Cores ficam no topo do `style.css`, com os códigos oficiais da ID (Azul Profundo `#2D518D`, Azul Céu `#7BA2CA`, Noite `#050A14`, Névoa `#EEF1F5`). Logo e ícones em `img/`.
