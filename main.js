@@ -185,5 +185,13 @@ if (form) {
   });
 }
 
+// Logo animada: troca a estática depois que a página carrega (não atrasa a abertura)
+const logo = $('img[data-anim]');
+if (logo && !calm) addEventListener('load', () => {
+  const im = new Image();
+  im.onload = () => { logo.src = im.src; };
+  im.src = logo.dataset.anim;
+});
+
 const yr = $('#yr'); if (yr) yr.textContent = new Date().getFullYear();
 }
