@@ -121,18 +121,21 @@ if (cv) {
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     // nome no centro do cérebro
     ctx.font = `800 ${Math.round(sc * .5)}px Inter, system-ui, sans-serif`;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    const w1 = ctx.measureText('JMF').width, w2 = ctx.measureText('hub').width, x0 = cx - (w1 + w2) / 2;
+    // fios saem das bordas do nome (desenhados antes do texto, que fica por cima)
+    if (orb.length && innerWidth >= 1100) ring(t, cx, cy, sc, (w1 + w2) / 2 + 8, sc * .3);
     ctx.shadowColor = 'rgba(45,81,141,.95)'; ctx.shadowBlur = sc * .35;
-    ctx.fillStyle = '#fff'; ctx.fillText('JMFhub', cx, cy);
+    ctx.fillStyle = '#fff'; ctx.fillText('JMF', x0, cy);
+    ctx.fillStyle = '#B4BDC6'; ctx.fillText('hub', x0 + w1, cy);
     ctx.shadowBlur = 0;
-    if (orb.length && innerWidth >= 1100) ring(t, cx, cy, sc);
   };
   // Portfólio orbitando o cérebro, ligado por fios com um sinal saindo do cérebro para cada card
   const orb = $$('.orbit a');
   let hold = 0, ot = 0, last = 0;
   const slidesBox = $('.hero .slides');
   orb.forEach(a => { a.addEventListener('pointerenter', () => hold = 1); a.addEventListener('pointerleave', () => hold = 0); a.addEventListener('focus', () => hold = 1); a.addEventListener('blur', () => hold = 0); });
-  const ring = (t, cx, cy, sc) => {
+  const ring = (t, cx, cy, sc, hw, hh) => {
     ot += hold ? 0 : Math.min(t - last, .1); last = t;
     const tr = slidesBox ? slidesBox.getBoundingClientRect().right - cv.getBoundingClientRect().left : 0;
     const R = Math.max(sc * 1.7, Math.min(W - cx - 100, cx - tr - 100, sc * 2.6)), n = orb.length;
@@ -140,7 +143,7 @@ if (cv) {
     orb.forEach((a, i) => {
       const th = ot * .18 + i * Math.PI * 2 / n, z = Math.sin(th);
       const x = cx + Math.cos(th) * R, y = cy + z * R * .8 - Math.cos(th) * R * .08;
-      const f = (z + 1) / 2, sx = cx + (x - cx) * .42, sy = cy + (y - cy) * .42;
+      const f = (z + 1) / 2, dx = x - cx, dy = y - cy, q = Math.min(hw / (Math.abs(dx) || 1e-6), hh / (Math.abs(dy) || 1e-6)), sx = cx + dx * q, sy = cy + dy * q;
       ctx.strokeStyle = `rgba(255,255,255,${.3 + .55 * f})`;
       ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(x, y); ctx.stroke();
       const p = (t * .5 + i / n) % 1;
